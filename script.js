@@ -27,23 +27,9 @@
   updateClock(); setInterval(updateClock, 30000);
   $('#year').textContent = new Date().getFullYear();
 
-  // Theme system.
-  const themes = ['blue','yellow'];
-  const setTheme = theme => {
-    if (!themes.includes(theme)) theme='blue';
-    root.dataset.theme = theme;
-    localStorage.setItem('musaddiq-theme', theme);
-    $$('[data-set-theme]').forEach(b => b.classList.toggle('active', b.dataset.setTheme === theme));
-  };
-  setTheme(localStorage.getItem('musaddiq-theme') || 'blue');
-  const cycleTheme = () => setTheme(themes[(themes.indexOf(root.dataset.theme)+1)%themes.length]);
-  const themeMenu = $('#themeMenu'), themeButton = $('#themeButton');
-  themeButton?.addEventListener('click', e => {
-    e.stopPropagation(); const open = themeMenu.hidden; themeMenu.hidden = !open; themeButton.setAttribute('aria-expanded', String(open));
-  });
-  $$('[data-set-theme]').forEach(b => b.addEventListener('click', () => {setTheme(b.dataset.setTheme); themeMenu.hidden=true; themeButton?.setAttribute('aria-expanded','false')}));
-  document.addEventListener('click', e => { if (themeMenu && !themeMenu.hidden && !e.target.closest('.theme-switcher')) {themeMenu.hidden=true; themeButton?.setAttribute('aria-expanded','false');} });
-  $('#footerTheme')?.addEventListener('click', cycleTheme);
+  // This portfolio has one consistent midnight / electric-blue visual theme.
+  // Do not read legacy stored colour choices: returning visitors see the same design.
+  root.dataset.theme = 'blue';
 
   // Mobile navigation.
   const menuToggle = $('#menuToggle'), navLinks = $('#navLinks');
@@ -112,7 +98,7 @@
     $('#accentOutput').textContent=`${accent?.value || 215}°`; $('#radiusOutput').textContent=`${radius?.value || 24}px`; $('#blurOutput').textContent=`${blur?.value || 20}px`;
   };
   [accent,radius,blur].forEach(el=>el?.addEventListener('input',updateLab));
-  const presets={minimal:[210,8,2],blue:[215,24,20],yellow:[48,30,24]};
+  const presets={minimal:[210,8,2],blue:[215,24,20],cyan:[190,30,24]};
   $$('[data-lab-preset]').forEach(b=>b.addEventListener('click',()=>{const p=presets[b.dataset.labPreset];if(!p)return;accent.value=p[0];radius.value=p[1];blur.value=p[2];$$('[data-lab-preset]').forEach(x=>x.classList.toggle('active',x===b));updateLab()}));
   $('#resetLab')?.addEventListener('click',()=>{accent.value=215;radius.value=24;blur.value=20;$$('[data-lab-preset]').forEach(x=>x.classList.toggle('active',x.dataset.labPreset==='blue'));updateLab()}); updateLab();
 
@@ -173,14 +159,13 @@
   const highlight=()=>visibleCommands().forEach((b,i)=>b.classList.toggle('active',i===commandIndex));
   const openCommand=()=>{palette.hidden=false;body.classList.add('modal-open');search.value='';commandButtons.forEach(b=>b.hidden=false);empty.hidden=true;commandIndex=0;highlight();setTimeout(()=>search.focus(),20)};
   const closeCommand=()=>{palette.hidden=true;body.classList.remove('modal-open')};
-  const execute = c => {closeCommand(); if(c==='theme')cycleTheme(); else if(c==='assistant')openAssistant(); else {const map={home:'#home',projects:'#projects',contact:'#contact',lab:'#lab'}; document.querySelector(map[c])?.scrollIntoView({behavior:'smooth'});} };
+  const execute = c => {closeCommand(); if(c==='assistant')openAssistant(); else {const map={home:'#home',projects:'#projects',contact:'#contact',lab:'#lab'}; document.querySelector(map[c])?.scrollIntoView({behavior:'smooth'});} };
   $('#commandButton')?.addEventListener('click',openCommand); $('#footerCommand')?.addEventListener('click',openCommand); $$('[data-close-command]').forEach(x=>x.addEventListener('click',closeCommand)); commandButtons.forEach(b=>b.addEventListener('click',()=>execute(b.dataset.command)));
   search?.addEventListener('input',()=>{const q=search.value.toLowerCase();commandButtons.forEach(b=>b.hidden=!(`${b.innerText} ${b.dataset.keywords||''}`.toLowerCase().includes(q)));commandIndex=0;empty.hidden=visibleCommands().length>0;highlight()});
   search?.addEventListener('keydown',e=>{const list=visibleCommands();if(!list.length)return;if(e.key==='ArrowDown'){e.preventDefault();commandIndex=(commandIndex+1)%list.length;highlight()}if(e.key==='ArrowUp'){e.preventDefault();commandIndex=(commandIndex-1+list.length)%list.length;highlight()}if(e.key==='Enter'){e.preventDefault();execute(list[commandIndex].dataset.command)}});
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palette.hidden?openCommand():closeCommand();return}
     if(e.key==='Escape'){if(!palette.hidden)closeCommand();if(!assistantPanel.hidden)closeAssistant();return}
-    if(e.key.toLowerCase()==='t' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){cycleTheme()}
   });
 
   // Cursor and subtle magnetic/tilt behavior.
