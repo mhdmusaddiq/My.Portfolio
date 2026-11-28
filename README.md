@@ -1,6 +1,6 @@
 # Muhammed Musaddiq — Midnight Navy Portfolio
 
-Static HTML/CSS/JavaScript redesign using the supplied reference, gold-suit portrait and November 2026 CV. No npm install or build step needed.
+Static HTML/CSS/JavaScript redesign using the supplied reference, transparent black-suit portrait and November 2026 CV. No npm install or build step needed.
 
 ## Preview
 Open index.html or run `python -m http.server 8000` and visit http://localhost:8000.
