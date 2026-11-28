@@ -1,15 +1,29 @@
-# Muhammed Musaddiq — Midnight Navy Portfolio
+# Muhammed Musaddiq — Updated Portfolio (November 2026)
 
-Static HTML/CSS/JavaScript redesign using the supplied reference, transparent black-suit portrait and November 2026 CV. No npm install or build step needed.
+Complete responsive, static portfolio built with HTML, CSS and vanilla JavaScript. Uses a white/navy editorial design with dark mode. No npm install or build required.
 
 ## Preview
-Open index.html or run `python -m http.server 8000` and visit http://localhost:8000.
+
+Double click `index.html` or run `python -m http.server 8000` in this folder, then open http://localhost:8000.
 
 ## Deploy
-Copy the files into the existing Git repository, replacing matching files. Commit and push to the branch Vercel deploys. Remove unused old portrait/social assets if desired. Existing Vercel configuration is retained. The social card and canonical URLs use the current Vercel domain. The service worker clears legacy portfolio caches and does not cache new assets.
 
-## Features
-Light/dark mode, responsive navigation, animated hero, reduced-motion support, scroll reveals, project filtering, CV download, updated social share card, contact form that opens an email draft (no backend or stored submissions). Project and social URLs are retained from the original portfolio; verify access before deployment. Project visuals are decorative illustrations, not screenshots.
+Keep the folder structure intact. Replace the website files in your existing GitHub portfolio repo and push to the branch used by your Vercel deployment, or drag the project folder into Vercel. Do not remove the `assets` directory. If replacing an existing site, preserve a backup before merging. Your current live site was NOT modified by this package.
 
-## Privacy before publishing
-The CV is included exactly as supplied and contains contact information for the owner and professional references. Confirm permission to publish it or replace it with a public-safe version before deploying. The contact form uses the existing email address; no phone or reference contact details are repeated on the page.
+## Included
+
+- All six updated projects (DevSphere, Wave, NexHire, TaskFlow, BT SHARE, personal portfolio)
+- Updated skills, internship, X10 THINK, education, qualifications and leadership
+- Responsive mobile navigation, dark/light mode, role animation, project filters, accessible focus states and reduced-motion support
+- Original portrait cutout sourced from your earlier photo fix package
+- Corrected professional CV as PDF
+- WhatsApp number **+94 71 465 9380** is visible in the Contact section and linked from the hero (direct WhatsApp chat: https://wa.me/94714659380)
+- Contact form prepares an email; it does not submit to a server
+
+## Important accuracy notes
+
+- Wave's Live Translation and Bluetooth relay are described as development/research, not fully shipped features.
+- Unicom TIC is described as internship/training, not paid client production experience.
+- The corrected CV uses HND in **IT**, not HND in Software Engineering.
+- `assets/Muhammed_Musaddiq_CV.pdf` contains personal contact and professional reference details. Review it for privacy before publishing online. For best privacy, replace with a public-safe version before deploying.
+- Confirm the details of X10 THINK co-founder designation, sports leadership and technology proficiency in your final public profile.
