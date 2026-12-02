@@ -1,1 +1,203 @@
-(()=>{'use strict';const root=document.documentElement,theme=document.querySelector('.theme'),menu=document.querySelector('.menu'),nav=document.querySelector('#nav'),reduced=matchMedia('(prefers-reduced-motion: reduce)');function syncTheme(){const dark=root.dataset.theme==='dark';theme.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');theme.setAttribute('aria-pressed',String(dark));}syncTheme();theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('musa-theme',root.dataset.theme)}catch(e){}syncTheme()});function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open menu')}menu.addEventListener('click',()=>{if(nav.classList.contains('open'))closeMenu();else{nav.classList.add('open');menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Close menu')}});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu()});const items=[...document.querySelectorAll('.reveal')];if('IntersectionObserver'in window&&!reduced.matches){root.classList.add('motion');const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}})},{threshold:.07});items.forEach(el=>io.observe(el))}else items.forEach(el=>el.classList.add('visible'));const links=[...nav.querySelectorAll('a')],sections=[...document.querySelectorAll('main section[id]')],bar=document.querySelector('.progress'),header=document.querySelector('.header');let ticking=false;function updateScroll(){const y=window.scrollY,total=document.documentElement.scrollHeight-innerHeight;bar.style.width=(total>0?Math.min(100,y/total*100):0)+'%';header.classList.toggle('scrolled',y>12);let active=sections[0].id;for(const s of sections){if(s.getBoundingClientRect().top<=innerHeight*.32)active=s.id}if(active==='services')active='skills';if(active==='leadership')active='education';links.forEach(a=>{const on=a.hash==='#'+active;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});ticking=false}addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(updateScroll);ticking=true}},{passive:true});addEventListener('resize',updateScroll);updateScroll();const roles=['Full-Stack Software Developer','Flutter & Android Developer','Backend API Developer','Connected Systems Enthusiast'],role=document.querySelector('#role');let i=0;if(!reduced.matches)setInterval(()=>{if(document.hidden)return;role.classList.add('changing');setTimeout(()=>{i=(i+1)%roles.length;role.textContent=roles[i];role.classList.remove('changing')},210)},3500);const filters=[...document.querySelectorAll('[data-filter]')],projects=[...document.querySelectorAll('[data-category]')];filters.forEach(b=>b.addEventListener('click',()=>{filters.forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});projects.forEach(p=>{p.hidden=b.dataset.filter!=='all'&&!p.dataset.category.split(' ').includes(b.dataset.filter);if(!p.hidden)p.classList.add('visible')});updateScroll()}));document.querySelector('#contact-form').addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.currentTarget),subject='Portfolio enquiry from '+data.get('name'),body='Name: '+data.get('name')+'\nEmail: '+data.get('email')+'\n\n'+data.get('message');location.href='mailto:mhd.musaddiq2007@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)});document.querySelector('#year').textContent=new Date().getFullYear();})();
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const theme = document.querySelector('.theme');
+  const menu = document.querySelector('.menu');
+  const nav = document.querySelector('#nav');
+  const header = document.querySelector('.header');
+  const progress = document.querySelector('.progress');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = window.matchMedia('(min-width: 901px)');
+  const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+  const sections = [...document.querySelectorAll('main section[id]')];
+  const revealItems = [...document.querySelectorAll('.reveal')];
+
+  function syncTheme() {
+    const isDark = root.dataset.theme === 'dark';
+    theme.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    theme.setAttribute('aria-pressed', String(isDark));
+    theme.querySelector('.theme-icon').textContent = isDark ? '☀' : '◐';
+  }
+
+  syncTheme();
+  theme.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('musa-theme', root.dataset.theme);
+    } catch (error) {
+      // Theme still works when local storage is unavailable.
+    }
+    syncTheme();
+  });
+
+  function closeMenu(returnFocus = false) {
+    const wasOpen = nav.classList.contains('open');
+    nav.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('aria-label', 'Open menu');
+    menu.textContent = '☰';
+    if (wasOpen && returnFocus) menu.focus();
+  }
+
+  menu.addEventListener('click', () => {
+    if (nav.classList.contains('open')) {
+      closeMenu();
+      return;
+    }
+    nav.classList.add('open');
+    menu.setAttribute('aria-expanded', 'true');
+    menu.setAttribute('aria-label', 'Close menu');
+    menu.textContent = '×';
+  });
+
+  nav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => closeMenu());
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu(true);
+  });
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target) && !menu.contains(event.target)) closeMenu();
+  });
+  desktop.addEventListener('change', () => closeMenu());
+
+  // Reveal content as it enters the viewport. Keep all content accessible
+  // when motion is disabled or IntersectionObserver is unavailable.
+  let observer;
+  function configureReveals() {
+    observer?.disconnect();
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+      root.classList.remove('motion');
+      revealItems.forEach(item => item.classList.add('visible'));
+      return;
+    }
+    root.classList.add('motion');
+    observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.01, rootMargin: '0px 0px -18px 0px' });
+    revealItems.forEach(item => {
+      if (!item.classList.contains('visible')) observer.observe(item);
+    });
+  }
+  configureReveals();
+  reducedMotion.addEventListener('change', configureReveals);
+  document.addEventListener('focusin', event => {
+    event.target.closest('.reveal')?.classList.add('visible');
+  });
+
+  // Scroll progress, navigation state and a subtle hero depth effect.
+  let ticking = false;
+  function updateScroll() {
+    const y = Math.max(0, window.scrollY);
+    const total = Math.max(0, root.scrollHeight - window.innerHeight);
+    progress.style.width = `${total ? Math.min(100, y / total * 100) : 0}%`;
+    header.classList.toggle('scrolled', y > 12);
+
+    let active = sections[0].id;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= window.innerHeight * 0.32) {
+        active = section.id;
+      }
+    }
+    if (total && y >= total - 4) active = 'contact';
+    if (active === 'services') active = 'skills';
+    if (active === 'leadership') active = 'education';
+    navLinks.forEach(link => {
+      const selected = link.hash === `#${active}`;
+      link.classList.toggle('active', selected);
+      if (selected) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+
+    const offset = !reducedMotion.matches && desktop.matches ? Math.min(y * 0.09, 42) : 0;
+    root.style.setProperty('--hero-offset', `${offset}px`);
+    ticking = false;
+  }
+  function requestScrollUpdate() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateScroll);
+    }
+  }
+  window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+  window.addEventListener('resize', requestScrollUpdate);
+  reducedMotion.addEventListener('change', requestScrollUpdate);
+  updateScroll();
+
+  // Rotate the role without layout jumps; respect reduced motion.
+  const roles = [
+    'Full-Stack Software Developer',
+    'Flutter & Android Developer',
+    'Backend API Developer',
+    'Connected Systems Enthusiast'
+  ];
+  const role = document.querySelector('#role');
+  let roleIndex = 0;
+  let roleTimer;
+  let roleTransition;
+  function configureRoles() {
+    clearInterval(roleTimer);
+    clearTimeout(roleTransition);
+    role.classList.remove('changing');
+    if (reducedMotion.matches) return;
+    roleTimer = setInterval(() => {
+      if (document.hidden) return;
+      role.classList.add('changing');
+      roleTransition = setTimeout(() => {
+        roleIndex = (roleIndex + 1) % roles.length;
+        role.textContent = roles[roleIndex];
+        role.classList.remove('changing');
+      }, 210);
+    }, 3500);
+  }
+  configureRoles();
+  reducedMotion.addEventListener('change', configureRoles);
+
+  // Filter the four retained projects and announce the result count.
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  const projects = [...document.querySelectorAll('[data-category]')];
+  const projectCount = document.querySelector('#project-count');
+  filters.forEach(button => {
+    button.addEventListener('click', () => {
+      filters.forEach(filter => {
+        const active = filter === button;
+        filter.classList.toggle('active', active);
+        filter.setAttribute('aria-pressed', String(active));
+      });
+      let count = 0;
+      projects.forEach(project => {
+        const matches = button.dataset.filter === 'all' ||
+          project.dataset.category.split(' ').includes(button.dataset.filter);
+        project.hidden = !matches;
+        if (matches) {
+          count += 1;
+          project.classList.add('visible');
+          if (!reducedMotion.matches && project.animate) {
+            project.animate([
+              { opacity: 0.35, transform: 'translateY(10px)' },
+              { opacity: 1, transform: 'translateY(0)' }
+            ], { duration: 320, easing: 'ease-out' });
+          }
+        }
+      });
+      projectCount.textContent = `Showing ${count} ${count === 1 ? 'project' : 'projects'}`;
+      requestScrollUpdate();
+    });
+  });
+
+  // Existing contact behavior: open a local email draft, not a server submission.
+  document.querySelector('#contact-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const subject = `Portfolio enquiry from ${data.get('name')}`;
+    const body = `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`;
+    window.location.href = `mailto:mhd.musaddiq2007@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+  document.querySelector('#year').textContent = new Date().getFullYear();
+})();

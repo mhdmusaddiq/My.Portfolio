@@ -1,4 +1,4 @@
-# Muhammed Musaddiq — Updated Portfolio (November 2026)
+# Muhammed Musaddiq — Updated Portfolio V2 (December 2026)
 
 Complete responsive, static portfolio built with HTML, CSS and vanilla JavaScript. Uses a white/navy editorial design with dark mode. No npm install or build required.
 
@@ -12,12 +12,12 @@ Keep the folder structure intact. Replace the website files in your existing Git
 
 ## Included
 
-- All six updated projects (DevSphere, Wave, NexHire, TaskFlow, BT SHARE, personal portfolio)
-- Updated skills, internship, X10 THINK, education, qualifications and leadership
-- Responsive mobile navigation, dark/light mode, role animation, project filters, accessible focus states and reduced-motion support
-- Original portrait cutout sourced from your earlier photo fix package
+- Four selected projects (DevSphere, Wave, NexHire, Advance TaskFlow)
+- Updated skills, education, qualifications and teamwork; dedicated Experience section removed
+- Responsive mobile navigation, dark/light mode, role animation, staggered scroll reveals, scroll progress, project filters, accessible focus states and reduced-motion support
+- Exact new transparent WebP portrait supplied by the user, with icon-only hero social links
 - Corrected professional CV as PDF
-- WhatsApp number **+94 71 465 9380** is visible in the Contact section and linked from the hero (direct WhatsApp chat: https://wa.me/94714659380)
+- WhatsApp number **+94 71 465 9380** is visible in the Contact section and linked via the WhatsApp icon in the hero (direct WhatsApp chat: https://wa.me/94714659380)
 - Contact form prepares an email; it does not submit to a server
 
 ## Important accuracy notes

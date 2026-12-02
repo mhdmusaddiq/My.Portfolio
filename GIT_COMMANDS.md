@@ -21,7 +21,7 @@ git pull origin main
 ```bash
 git status
 git add -A
-git commit -m "Update portfolio details and add WhatsApp contact"
+git commit -m "Refine portfolio and scroll animations"
 git push origin main
 ```
 
